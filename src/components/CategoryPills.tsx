@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { CATEGORIES, CONVERTERS, convertersByCategory, type Category } from '@/lib/converters/registry';
+import { CATEGORIES, CONVERTERS, STANDALONE_TOOLS, convertersByCategory, standaloneToolsByCategory, type Category } from '@/lib/converters/registry';
 
 export type CategoryFilter = 'all' | Category;
 
@@ -18,7 +18,7 @@ export default function CategoryPills({
 }) {
   const counts = useMemo(() => {
     const m = new Map<string, number>();
-    for (const c of CATEGORIES) m.set(c.id, convertersByCategory(c.id).length);
+    for (const c of CATEGORIES) m.set(c.id, convertersByCategory(c.id).length + standaloneToolsByCategory(c.id).length);
     return m;
   }, []);
 
@@ -31,7 +31,7 @@ export default function CategoryPills({
         className={`pill${filter === 'all' ? ' on' : ''}`}
         onClick={() => onSelect('all')}
       >
-        All <span className="pill-n">{CONVERTERS.length}</span>
+        All <span className="pill-n">{CONVERTERS.length + STANDALONE_TOOLS.length}</span>
       </button>
       {CATEGORIES.map((c) => (
         <button

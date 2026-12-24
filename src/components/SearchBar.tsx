@@ -7,6 +7,8 @@ import {
   CONVERTERS,
   categoryMeta,
   convertersByCategory,
+  STANDALONE_TOOLS,
+  standaloneToolsByCategory,
 } from '@/lib/converters/registry';
 
 const SUGGEST_ENDPOINT = process.env.NEXT_PUBLIC_SUGGEST_ENDPOINT;
@@ -48,6 +50,15 @@ function searchConverters(q: string): Hit[] {
       score,
     });
   }
+  for (const t of STANDALONE_TOOLS) {
+    const cat = categoryMeta(t.category);
+    const hay = norm(`${t.title} ${t.id.replace(/-/g, ' ')} ${t.description} ${cat.name}`);
+    if (!tokens.every((tok) => hay.includes(tok))) continue;
+    scored.push({
+      hit: { kind: 'converter', id: t.id, title: t.title, sub: cat.name.replace(' Converters', ''), href: t.href },
+      score: norm(t.title).startsWith(norm(q).trim()) ? 3 : 1,
+    });
+  }
   for (const cat of CATEGORIES) {
     const hay = norm(`${cat.name} ${cat.tagline}`);
     if (!tokens.every((t) => hay.includes(t))) continue;
@@ -56,7 +67,7 @@ function searchConverters(q: string): Hit[] {
         kind: 'category',
         id: cat.id,
         title: cat.name,
-        sub: `${convertersByCategory(cat.id).length} converters`,
+        sub: `${convertersByCategory(cat.id).length + standaloneToolsByCategory(cat.id).length} tools`,
         href: `/categories/${cat.id}`,
       },
       score: 1,

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { BRAND, CATEGORIES, CONVERTERS, convertersByCategory } from '@/lib/converters/registry';
+import { BRAND, CATEGORIES, CONVERTERS, STANDALONE_TOOLS, convertersByCategory, standaloneToolsByCategory } from '@/lib/converters/registry';
 
 export const metadata: Metadata = {
   title: 'All Converters — Free, No Upload',
@@ -17,7 +17,7 @@ export default function AllConverters() {
       <div className="page-head compact">
         <h1>All converters</h1>
         <p className="tool-tagline">
-          {CONVERTERS.length} free tools · No sign-up · Files never leave your device
+          {CONVERTERS.length + STANDALONE_TOOLS.length} free tools · No sign-up · Files never leave your device
         </p>
       </div>
       {CATEGORIES.map((cat) => (
@@ -28,6 +28,12 @@ export default function AllConverters() {
             </Link>
           </h2>
           <div className="grid c3">
+            {standaloneToolsByCategory(cat.id).map((t) => (
+              <Link key={t.id} href={t.href} className="card">
+                <div className="card-t">{t.title}</div>
+                <div className="card-d">{t.description}</div>
+              </Link>
+            ))}
             {convertersByCategory(cat.id).map((c) => (
               <Link key={c.id} href={`/convert/${c.id}`} className="card">
                 <div className="card-t">{c.title}</div>

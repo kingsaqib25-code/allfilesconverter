@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { CONVERTERS } from '@/lib/converters/registry';
+import { CONVERTERS, STANDALONE_TOOLS } from '@/lib/converters/registry';
 import { ToolCard } from './ToolCard';
 import CategoryPills, { type CategoryFilter, FILTER_EVENT } from './CategoryPills';
 
@@ -24,6 +24,11 @@ export default function ToolsGrid() {
     () => (filter === 'all' ? CONVERTERS : CONVERTERS.filter((c) => c.category === filter || c.alsoIn?.includes(filter))),
     [filter]
   );
+  const standalone = useMemo(
+    () => (filter === 'all' ? STANDALONE_TOOLS : STANDALONE_TOOLS.filter((t) => t.category === filter)),
+    [filter]
+  );
+  const total = CONVERTERS.length + STANDALONE_TOOLS.length;
 
   return (
     <section aria-label="All converter tools" id="all-tools">
@@ -32,9 +37,12 @@ export default function ToolsGrid() {
         {list.map((c) => (
           <ToolCard key={c.id} entry={c} />
         ))}
+        {standalone.map((t) => (
+          <ToolCard key={t.id} entry={t} />
+        ))}
       </div>
       <p className="opt-hint" style={{ marginTop: '1rem' }}>
-        Showing {list.length} of {CONVERTERS.length} free tools.
+        Showing {list.length + standalone.length} of {total} free tools.
       </p>
     </section>
   );
