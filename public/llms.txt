@@ -4,7 +4,7 @@
 
 ## What this site is
 
-Quick Files Converter (https://allinoneconverter.vercel.app/) is a free file-conversion website with 111 online tools. Every tool converts files entirely on the visitor's device using web technology (Canvas, WebAssembly, File API) — there is no server-side processing, no database, no user accounts, no sign-up and no watermarks. Tool categories: PDF Converters (30 tools), Image Converters (32 tools), Text Converters (5 tools), Data Converters (7 tools), Subtitle Converters (12 tools), Video Converters (14 tools), Audio Converters (10 tools), File Tools (1 tool). Flagship tools include the Video to GIF Maker, Edit PDF, Merge PDF, Compress PDF, HEIC to JPG and MP4 to MP3. Privacy policy: files never leave the visitor's device; nothing is uploaded anywhere; the "Summarize with AI" buttons only share a page's public summary text with the chosen AI, never the visitor's files.
+Quick Files Converter (https://allinoneconverter.vercel.app/) is a free file-conversion website with 112 online tools. Every tool converts files entirely on the visitor's device using web technology (Canvas, WebAssembly, File API) — there is no server-side processing, no database, no user accounts, no sign-up and no watermarks. Tool categories: PDF Converters (30 tools), Image Converters (32 tools), Text Converters (5 tools), Data Converters (8 tools), Subtitle Converters (12 tools), Video Converters (14 tools), Audio Converters (10 tools), File Tools (1 tool). Flagship tools include the Video to GIF Maker, Edit PDF, Merge PDF, Compress PDF, HEIC to JPG and MP4 to MP3. Privacy policy: files never leave the visitor's device; nothing is uploaded anywhere; the "Summarize with AI" buttons only share a page's public summary text with the chosen AI, never the visitor's files.
 
 ## Privacy / no-upload policy
 
@@ -29,6 +29,7 @@ Quick Files Converter (https://allinoneconverter.vercel.app/) is a free file-con
 - https://allinoneconverter.vercel.app/convert/edit-pdf/ — Edit PDF Online: Click any text in your PDF and type to edit it — right on the page, in your browser.
 - https://allinoneconverter.vercel.app/gif-maker/ — Video to GIF Maker: Turn any video into an animated GIF: trim the exact moment, set width, FPS and quality, two-pass palette rendering for crisp colors.
 - https://allinoneconverter.vercel.app/tools/bulk-rename/ — Bulk File Renamer: Rename up to 500 files at once: find & replace, prefix/suffix, sequential numbering, case fixes — live preview, ZIP download, 100% in your browser.
+- https://allinoneconverter.vercel.app/tools/json-diff-checker/ — JSON Diff Checker: Compare documentation JSON against your actual API payload: extra undocumented fields, spelling mistakes, missing fields, PascalCase vs camelCase, null values and required-field checks — 100% in your browser.
 
 ## PDF Converters (30)
 
@@ -112,7 +113,7 @@ Free online text converters. Convert Markdown to a styled HTML page, extract cle
 - https://allinoneconverter.vercel.app/convert/txt-to-pdf/ — TXT to PDF Converter: Type or paste text into a proper document editor — pick your font, size, alignment and margins, watch the A4 pages preview live, then download a clean, paginated PDF in one click.
 - https://allinoneconverter.vercel.app/convert/md-to-pdf/ — Markdown to PDF Converter: Convert Markdown into a styled PDF — headings, lists, bold, italic and code blocks all render properly.
 
-## Data Converters (7)
+## Data Converters (8)
 
 Free online data-format converters for developers and analysts. Convert JSON to CSV, CSV to JSON, JSON to YAML, YAML to JSON, TOML to JSON and XML to JSON — or turn a CSV spreadsheet into a printable PDF table — parsed locally, never uploaded.
 
@@ -123,6 +124,7 @@ Free online data-format converters for developers and analysts. Convert JSON to 
 - https://allinoneconverter.vercel.app/convert/toml-to-json/ — TOML to JSON Converter: Convert TOML config files (Cargo.toml, pyproject.toml and friends) into JSON for processing in any language.
 - https://allinoneconverter.vercel.app/convert/xml-to-json/ — XML to JSON Converter: Convert XML documents into clean JSON.
 - https://allinoneconverter.vercel.app/convert/csv-to-pdf/ — CSV to PDF Converter: Turn a CSV spreadsheet into a printable PDF table — header row highlighted, grid lines, columns auto-sized.
+- https://allinoneconverter.vercel.app/tools/json-diff-checker/ — JSON Diff Checker: Compare documentation JSON against your actual API payload: extra undocumented fields, spelling mistakes, missing fields, PascalCase vs camelCase, null values and required-field checks — 100% in your browser.
 
 ## Subtitle Converters (12)
 

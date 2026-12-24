@@ -4,7 +4,7 @@
 
 ## Site summary
 
-Quick Files Converter (https://allinoneconverter.vercel.app/) is a free file-conversion website with 111 online tools. Every tool converts files entirely on the visitor's device using web technology (Canvas, WebAssembly, File API) — there is no server-side processing, no database, no user accounts, no sign-up and no watermarks. Tool categories: PDF Converters (30 tools), Image Converters (32 tools), Text Converters (5 tools), Data Converters (7 tools), Subtitle Converters (12 tools), Video Converters (14 tools), Audio Converters (10 tools), File Tools (1 tool). Flagship tools include the Video to GIF Maker, Edit PDF, Merge PDF, Compress PDF, HEIC to JPG and MP4 to MP3. Privacy policy: files never leave the visitor's device; nothing is uploaded anywhere; the "Summarize with AI" buttons only share a page's public summary text with the chosen AI, never the visitor's files.
+Quick Files Converter (https://allinoneconverter.vercel.app/) is a free file-conversion website with 112 online tools. Every tool converts files entirely on the visitor's device using web technology (Canvas, WebAssembly, File API) — there is no server-side processing, no database, no user accounts, no sign-up and no watermarks. Tool categories: PDF Converters (30 tools), Image Converters (32 tools), Text Converters (5 tools), Data Converters (8 tools), Subtitle Converters (12 tools), Video Converters (14 tools), Audio Converters (10 tools), File Tools (1 tool). Flagship tools include the Video to GIF Maker, Edit PDF, Merge PDF, Compress PDF, HEIC to JPG and MP4 to MP3. Privacy policy: files never leave the visitor's device; nothing is uploaded anywhere; the "Summarize with AI" buttons only share a page's public summary text with the chosen AI, never the visitor's files.
 
 ## PDF Converters
 
@@ -2471,6 +2471,13 @@ A: Yes — quoted fields with commas or quotes inside parse correctly, so your d
 
 Q: How many rows can it handle?
 A: Up to 500 rows per conversion, flowing across as many pages as needed. Larger exports: split the CSV first.
+
+### JSON Diff Checker
+
+URL: https://allinoneconverter.vercel.app/tools/json-diff-checker/
+
+What it does:
+Compare documentation JSON against your actual API payload: extra undocumented fields, spelling mistakes, missing fields, PascalCase vs camelCase, null values and required-field checks — 100% in your browser.
 
 ## Subtitle Converters
 

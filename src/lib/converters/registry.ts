@@ -3750,4 +3750,12 @@ export const STANDALONE_TOOLS: StandaloneTool[] = [
     category: 'tools',
     href: '/tools/bulk-rename/',
   },
+  {
+    id: 'json-diff-checker',
+    title: 'JSON Diff Checker',
+    description:
+      'Compare documentation JSON against your actual API payload: extra undocumented fields, spelling mistakes, missing fields, PascalCase vs camelCase, null values and required-field checks — 100% in your browser.',
+    category: 'data',
+    href: '/tools/json-diff-checker/',
+  },
 ];
