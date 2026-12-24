@@ -281,6 +281,10 @@ export default function JsonDiff() {
         </button>
       </div>
 
+      <details style={{ marginTop: '1rem', border: '1px solid var(--line)', borderRadius: 10, padding: '0.75rem 1rem' }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 700 }}>
+          Advance options <span className="opt-hint">(auto-fix, schema, TypeScript, JSONPath, ignore rules)</span>
+        </summary>
       <div style={{ display: 'flex', gap: '1.25rem', flexWrap: 'wrap', marginTop: '0.75rem' }}>
         <label className="opt-check"><input type="checkbox" checked={ignoreValues} onChange={(e) => setIgnoreValues(e.target.checked)} /> Ignore value differences (structure only)</label>
         <label className="opt-check"><input type="checkbox" checked={ignoreCase} onChange={(e) => setIgnoreCase(e.target.checked)} /> Ignore letter case</label>
@@ -308,6 +312,8 @@ export default function JsonDiff() {
         }}>Find</button>
         <span className="opt-hint">Try $.basicInfo.fullName, $.items[0], $.items[*] or $..email</span>
       </div>
+
+      </details>
 
       {notice && <p style={{ marginTop: '0.75rem', color: '#166534', fontWeight: 600 }}>{notice}</p>}
       {error && <p className="widget-error" style={{ marginTop: '1rem' }}>{error}</p>}
