@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   diffJson, validateJson, repairJson, duplicateKeys, sortKeysDeep, allPaths,
   jsonPathQuery, jsonSchema, toTypeScript, autoFixPayload, jsonStats, alignToReference, type AlignResult,
@@ -73,6 +73,20 @@ export default function JsonDiff() {
   const [output, setOutput] = useState<{ title: string; text: string } | null>(null);
   const [pathQuery, setPathQuery] = useState('$..email');
   const [aligned, setAligned] = useState<AlignResult | null>(null);
+  // King: default half-half, lekin har box ke liye full visibility option.
+  const [expanded, setExpanded] = useState<'expected' | 'actual' | null>(null);
+  const paneRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  const toggleFullscreen = (id: 'expected' | 'actual') => {
+    const el = paneRefs.current[id];
+    if (!el) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else {
+      setExpanded(id);
+      el.requestFullscreen?.().catch(() => {});
+    }
+  };
 
   const counts = useMemo(() => {
     const c = new Map<IssueKind, number>();
@@ -216,23 +230,55 @@ export default function JsonDiff() {
   };
 
   const pane = (
+    id: 'expected' | 'actual',
     label: string,
     value: string,
     setter: (s: string) => void,
     placeholder: string,
-  ) => (
-    <div style={{ flex: '1 1 320px', minWidth: 0 }}>
-      <div className="opt-label" style={{ marginBottom: 6 }}>{label}</div>
+  ) => {
+    const isFull = expanded === id;
+    return (
+    <div
+      ref={(el) => { paneRefs.current[id] = el; }}
+      style={{
+        flex: isFull ? '1 1 100%' : '1 1 320px', minWidth: 0,
+        display: expanded && !isFull ? 'none' : 'block',
+        background: 'var(--bg, #fff)', padding: isFull ? '0.25rem' : 0,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: 6, flexWrap: 'wrap' }}>
+        <span className="opt-label">{label}</span>
+        <span style={{ marginLeft: 'auto', display: 'flex', gap: '0.4rem' }}>
+          <button
+            type="button" className="btn secondary"
+            style={{ padding: '0.25rem 0.65rem', fontSize: '0.8rem' }}
+            aria-pressed={isFull}
+            title={isFull ? 'Back to half screen' : 'Show this box full width'}
+            onClick={() => setExpanded(isFull ? null : id)}
+          >
+            {isFull ? '⧉ Half view' : '⛶ Full view'}
+          </button>
+          <button
+            type="button" className="btn secondary"
+            style={{ padding: '0.25rem 0.65rem', fontSize: '0.8rem' }}
+            title="Open this box in full screen (Esc to exit)"
+            onClick={() => toggleFullscreen(id)}
+          >
+            Full screen
+          </button>
+        </span>
+      </div>
       <textarea
         value={value}
         onChange={(e) => setter(e.target.value)}
         placeholder={placeholder}
         spellCheck={false}
-        rows={16}
+        rows={isFull ? 28 : 16}
         style={{
           width: '100%', boxSizing: 'border-box', fontFamily: 'ui-monospace, Menlo, monospace',
           fontSize: '0.82rem', padding: '0.75rem', border: '1px solid var(--line)',
           borderRadius: 10, background: 'var(--bg-soft)', color: 'inherit', resize: 'vertical',
+          height: isFull ? '68vh' : undefined,
         }}
       />
       <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginTop: 6, alignItems: 'center' }}>
@@ -243,13 +289,14 @@ export default function JsonDiff() {
         ))}
       </div>
     </div>
-  );
+    );
+  };
 
   return (
     <div className="widget widget-wide">
       <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-        {pane('Documentation / expected JSON', expectedText, setExpectedText, 'Paste the documented example JSON here…')}
-        {pane('Actual payload JSON', actualText, setActualText, 'Paste the request/response payload you actually sent…')}
+        {pane('expected', 'Documentation / expected JSON', expectedText, setExpectedText, 'Paste the documented example JSON here…')}
+        {pane('actual', 'Actual payload JSON', actualText, setActualText, 'Paste the request/response payload you actually sent…')}
       </div>
 
       <label className="opt-row">
