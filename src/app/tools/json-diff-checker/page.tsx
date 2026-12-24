@@ -7,7 +7,7 @@ import { SITE_URL } from '@/lib/site';
 import { ldScript, webApplicationJsonLd, faqPageJsonLd, breadcrumbJsonLd, howToJsonLd } from '@/lib/jsonld';
 
 export const metadata: Metadata = {
-  title: 'JSON Diff Checker, Formatter & Validator — Compare and Auto-Fix JSON Online, Free',
+  title: 'JSON Compare & Diff Checker Online — Compare Two JSON Files, Validate & Auto-Fix Free',
   description:
     'Compare documentation JSON against your actual API payload free: extra undocumented fields, spelling mistakes like "Emil" for "email", missing fields, PascalCase vs camelCase, null values, required-field checks — plus formatter, validator, minifier, repair, auto-fix, JSON Schema, TypeScript types and a JSONPath finder. Runs 100% in your browser — nothing is uploaded.',
   alternates: { canonical: '/tools/json-diff-checker/' },
@@ -35,6 +35,18 @@ const FAQS = [
     a: `No. Like every tool on ${BRAND}, the comparison runs entirely in your browser. API payloads often contain personal data, so nothing you paste or upload here ever leaves your device.`,
   },
   {
+    q: 'How do I compare two JSON files online?',
+    a: 'Paste the first JSON (documentation or older version) in the left box and the second JSON (your payload or newer version) in the right box, or upload .json files, then hit Compare JSON. The right side is sorted into the left side\'s order first, then every difference is listed side by side: extra fields, missing fields, spelling mistakes, case differences, nulls, type and value changes.',
+  },
+  {
+    q: 'What if my payload keys are in a different order?',
+    a: 'Order does not matter. The payload is first sorted to match the documentation order — original key spelling and values are preserved, and extra undocumented keys move to the end of their object — and only then does validation run. The sorted JSON can be copied or downloaded.',
+  },
+  {
+    q: 'Can I export or share the comparison?',
+    a: 'Yes. Export PNG downloads the full side-by-side comparison as an image you can attach to a bug report or send to an API provider, and Copy puts the sorted payload JSON on your clipboard.',
+  },
+  {
     q: 'Is the JSON diff checker really free?',
     a: `Yes — free forever, no sign-up, no limits. Compare as many payloads as you need while debugging an integration.`,
   },
@@ -55,7 +67,7 @@ const HOWTO_STEPS = [
   },
   {
     name: 'Compare and fix',
-    text: 'Hit "Compare JSON". Spelling mistakes and missing required fields come first, then extra undocumented fields, missing optional fields, case differences, nulls and value differences — each with its full field path.',
+    text: 'Hit "Compare JSON". If your payload is out of order it is first sorted into documentation order (original keys and values preserved, extra keys at the end of their object), then validation runs on the sorted payload. You get a side-by-side aligned view, spelling mistakes and missing required fields first, and a copyable sorted JSON plus PNG export.',
   },
 ];
 
@@ -89,9 +101,9 @@ export default function JsonDiffPage() {
 
       <div className="page-head compact">
         <span className="pill">DATA TOOLS</span>
-        <h1>Free JSON Diff Checker</h1>
+        <h1>JSON Compare &amp; Diff Checker Online</h1>
         <p className="tool-tagline">
-          Documentation vs payload diff · Auto-fix · Formatter, validator, repair, schema, TypeScript &amp; JSONPath · Free, private, no sign-up
+          Compare two JSON files side by side · Find differences, typos &amp; missing fields · Formatter, validator &amp; auto-fix · Free, no upload
         </p>
       </div>
 
@@ -168,7 +180,37 @@ export default function JsonDiffPage() {
           silent data loss.
         </p>
 
-        <h2>JSON diff checker — FAQs</h2>
+        <h2>Compare two JSON files online — what people use this for</h2>
+        <p>
+          Searching for a <strong>JSON compare</strong> or <strong>JSON diff</strong> tool usually
+          means one of four jobs: compare two JSON files to see what changed between API
+          versions, check a request payload against the documentation example, validate
+          JSON before sending it, or format messy JSON so a human can read it. This page
+          does all four in one place — paste both documents, and the payload is first
+          sorted into documentation order, then validated field by field. Differences are
+          shown side by side with colours: additional undocumented keys struck through,
+          likely spelling errors in red, fields not sent in grey, and case differences
+          noted. You can copy the sorted JSON, export the comparison as a PNG, auto-fix
+          misspelled and wrongly-cased keys, or generate a JSON Schema and TypeScript
+          types from your payload — free, with no sign-up and no upload.
+        </p>
+        <h2>JSON validator, formatter and repair — built in</h2>
+        <p>
+          If you came here to <strong>validate JSON</strong>, the Validate button reports the
+          exact line and column of the first syntax error and flags duplicate keys that
+          parsers silently overwrite. The <strong>JSON formatter</strong> beautifies minified
+          JSON with two-space indentation, <strong>Minify</strong> shrinks it back for production,
+          <strong>Sort keys</strong> alphabetises every object for stable diffs, and{' '}
+          <strong>Repair</strong> fixes the mistakes people actually make: trailing commas,
+          single quotes, unquoted keys, comments, undefined and NaN. A JSONPath finder
+          ($.a.b, $.items[*], $..email) locates any field in a deep payload. For format
+          conversions use <Link href="/convert/json-to-csv">JSON to CSV</Link>,{' '}
+          <Link href="/convert/csv-to-json">CSV to JSON</Link>,{' '}
+          <Link href="/convert/json-to-yaml">JSON to YAML</Link> and{' '}
+          <Link href="/convert/yaml-to-json">YAML to JSON</Link>.
+        </p>
+
+        <h2>JSON compare &amp; diff checker — FAQs</h2>
         {FAQS.map((f) => (
           <details key={f.q} className="faq">
             <summary>{f.q}</summary>

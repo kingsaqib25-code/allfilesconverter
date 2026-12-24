@@ -45,6 +45,13 @@ export default function PdfWidget({ entryId }: Props) {
   const [redactWords, setRedactWords] = useState('');
   const [cropMargin, setCropMargin] = useState(10);
   const [excelPerPage, setExcelPerPage] = useState(false);
+  const [perSheet, setPerSheet] = useState<2 | 4 | 6 | 8 | 9>(4);
+  const [sheetSize, setSheetSize] = useState<'a4' | 'letter' | 'a3' | 'first'>('a4');
+  const [sheetBorder, setSheetBorder] = useState(true);
+  const [metaTitle, setMetaTitle] = useState('');
+  const [metaAuthor, setMetaAuthor] = useState('');
+  const [metaSubject, setMetaSubject] = useState('');
+  const [metaKeywords, setMetaKeywords] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
   const clearOutputs = useCallback(() => {
@@ -272,6 +279,23 @@ export default function PdfWidget({ entryId }: Props) {
           outs.push({ blob: r.blob, filename: r.filename });
           break;
         }
+        case 'pages-per-sheet-pdf': {
+          const r = await mod.pagesPerSheetPdf(files[0], perSheet, sheetSize, sheetBorder);
+          outs.push({ blob: r.blob, filename: r.filename });
+          break;
+        }
+        case 'reverse-pdf': {
+          const r = await mod.reversePdf(files[0]);
+          outs.push({ blob: r.blob, filename: r.filename });
+          break;
+        }
+        case 'pdf-metadata': {
+          const r = await mod.editPdfMetadata(files[0], {
+            title: metaTitle, author: metaAuthor, subject: metaSubject, keywords: metaKeywords,
+          });
+          outs.push({ blob: r.blob, filename: r.filename });
+          break;
+        }
         case 'pdf-to-powerpoint': {
           const r = await mod.pdfToPowerpoint(files[0]);
           outs.push({ blob: r.blob, filename: r.filename });
@@ -289,7 +313,7 @@ export default function PdfWidget({ entryId }: Props) {
       setLoadNote(null);
       setWorking(false);
     }
-  }, [files, working, entry, range, compressLevel, quality, clearOutputs, angle, wmText, wmOpacity, wmSize, pnPosition, password, redactWords, cropMargin, excelPerPage]);
+  }, [files, working, entry, range, compressLevel, quality, clearOutputs, angle, wmText, wmOpacity, wmSize, pnPosition, password, redactWords, cropMargin, excelPerPage, perSheet, sheetSize, sheetBorder, metaTitle, metaAuthor, metaSubject, metaKeywords]);
 
   const downloadZip = useCallback(async () => {
     if (outputs.length === 0) return;
@@ -333,6 +357,8 @@ export default function PdfWidget({ entryId }: Props) {
   const showDeleteRange = entry.id === 'delete-pages-pdf';
   const showCrop = entry.id === 'crop-pdf';
   const showExcel = entry.id === 'pdf-to-excel';
+  const showPerSheet = entry.id === 'pages-per-sheet-pdf';
+  const showMetadata = entry.id === 'pdf-metadata';
   const hasOptions =
     showRange ||
     showCompress ||
@@ -344,7 +370,9 @@ export default function PdfWidget({ entryId }: Props) {
     showRedact ||
     showDeleteRange ||
     showCrop ||
-    showExcel;
+    showExcel ||
+    showPerSheet ||
+    showMetadata;
   const showSidebar = hasOptions; // options stay visible side-by-side while working
 
   return (
@@ -725,6 +753,54 @@ export default function PdfWidget({ entryId }: Props) {
                 </label>
                 <p className="opt-hint" style={{ margin: '0.25rem 0 0' }}>
                   Best-effort table rebuild: simple tables come out clean; complex layouts may need a quick tidy-up in Excel.
+                </p>
+              </>
+            )}
+            {showPerSheet && (
+              <>
+                <label className="opt-row">
+                  <span className="opt-label">Pages per sheet</span>
+                  <select value={perSheet} onChange={(e) => setPerSheet(Number(e.target.value) as 2 | 4 | 6 | 8 | 9)} aria-label="Pages per sheet">
+                    <option value={2}>2 pages per sheet</option>
+                    <option value={4}>4 pages per sheet</option>
+                    <option value={6}>6 pages per sheet</option>
+                    <option value={8}>8 pages per sheet</option>
+                    <option value={9}>9 pages per sheet</option>
+                  </select>
+                </label>
+                <label className="opt-row">
+                  <span className="opt-label">Sheet size</span>
+                  <select value={sheetSize} onChange={(e) => setSheetSize(e.target.value as 'a4' | 'letter' | 'a3' | 'first')} aria-label="Sheet size">
+                    <option value="a4">A4</option>
+                    <option value="letter">Letter</option>
+                    <option value="a3">A3</option>
+                    <option value="first">First page size</option>
+                  </select>
+                </label>
+                <label className="opt-row opt-check">
+                  <input type="checkbox" checked={sheetBorder} onChange={(e) => setSheetBorder(e.target.checked)} aria-label="Thin border around each page" />
+                  <span className="opt-label">Thin border around each page</span>
+                </label>
+                <p className="opt-hint" style={{ margin: '0.25rem 0 0' }}>
+                  Pages stay vector — text remains selectable and sharp when printed.
+                </p>
+              </>
+            )}
+            {showMetadata && (
+              <>
+                {([
+                  ['Title', metaTitle, setMetaTitle, 'Document title'],
+                  ['Author', metaAuthor, setMetaAuthor, 'Author name'],
+                  ['Subject', metaSubject, setMetaSubject, 'Subject'],
+                  ['Keywords', metaKeywords, setMetaKeywords, 'comma, separated, keywords'],
+                ] as const).map(([label, value, setter, ph]) => (
+                  <label className="opt-row" key={label}>
+                    <span className="opt-label">{label}</span>
+                    <input type="text" value={value} onChange={(e) => setter(e.target.value)} placeholder={ph} aria-label={`PDF ${label}`} />
+                  </label>
+                ))}
+                <p className="opt-hint" style={{ margin: '0.25rem 0 0' }}>
+                  Leave a field blank to clear it. Metadata is what search engines and PDF readers show.
                 </p>
               </>
             )}

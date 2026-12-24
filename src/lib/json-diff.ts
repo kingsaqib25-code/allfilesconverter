@@ -379,3 +379,133 @@ export function jsonStats(v: unknown): { keys: number; depth: number; arrays: nu
   walk(v, 1);
   return { keys, depth, arrays, nulls };
 }
+
+// ---- Align to reference order (King ka rule) ----
+// Agar payload order me nahi hai to pehle documentation payload ke hisaab se
+// sort karo, phir validation chalao. Original keys/values preserve hote hain,
+// extra keys apne object ke end par rehte hain.
+
+export interface AlignRow { a: string; b: string; status: string; note: string; leftStatus: string }
+export interface AlignResult {
+  rows: AlignRow[];
+  counts: Record<'matched' | 'case' | 'typo' | 'extra' | 'omitted' | 'required' | 'type' | 'value', number>;
+  sorted: unknown;
+}
+
+export function alignToReference(
+  ref: unknown,
+  actual: unknown,
+  options: { typos?: boolean; types?: boolean; values?: boolean; required?: string[] } = {},
+): AlignResult {
+  const rows: AlignRow[] = [];
+  const counts = { matched: 0, case: 0, typo: 0, extra: 0, omitted: 0, required: 0, type: 0, value: 0 };
+  const required = new Set(options.required ?? []);
+  const indent = (n: number) => '  '.repeat(n);
+  const prefix = (d: number, key?: string) => indent(d) + (key === undefined ? '' : JSON.stringify(key) + ': ');
+  const fmt = (x: unknown, key: string | undefined, d: number, comma: boolean): string[] => {
+    const s = JSON.stringify(x, null, 2).split('\n');
+    return s.map((v, i) =>
+      i === 0 ? prefix(d, key) + v + (s.length === 1 && comma ? ',' : '')
+        : indent(d) + v + (i === s.length - 1 && comma ? ',' : ''));
+  };
+  const line = (a: string, b: string, status = '', note = '', leftStatus = '') =>
+    rows.push({ a, b, status, note, leftStatus });
+
+  const matchKeys = (a: Record<string, unknown>, b: Record<string, unknown>) => {
+    const left = Object.keys(a);
+    const free = new Set(Object.keys(b));
+    const m = new Map<string, { key: string; status: string }>();
+    for (const k of left) if (free.has(k)) { m.set(k, { key: k, status: '' }); free.delete(k); }
+    for (const k of left) {
+      if (m.has(k)) continue;
+      const c = [...free].filter((x) => x.toLowerCase() === k.toLowerCase());
+      if (c.length === 1) { m.set(k, { key: c[0], status: 'case' }); free.delete(c[0]); }
+    }
+    if (options.typos !== false) {
+      const candidates = (k: string) => [...free]
+        .map((x) => ({ x, d: editDistance(k.toLowerCase(), x.toLowerCase()) }))
+        .filter(({ x, d }) => Math.min(k.length, x.length) >= 3 && d > 0
+          && d <= (Math.max(k.length, x.length) >= 7 ? 2 : 1)
+          && d / Math.max(k.length, x.length) <= 0.34)
+        .sort((p, q) => p.d - q.d);
+      for (const k of left) {
+        if (m.has(k)) continue;
+        const c = candidates(k);
+        if (!c.length || c[1]?.d === c[0].d) continue;
+        const best = c[0];
+        const rivals = left.filter((l) => l !== k && !m.has(l))
+          .filter((l) => candidates(l).some((z) => z.x === best.x && z.d <= best.d));
+        if (!rivals.length) { m.set(k, { key: best.x, status: 'typo' }); free.delete(best.x); }
+      }
+    }
+    return { m, free };
+  };
+
+  const missing = (a: unknown, ak: string | undefined, d: number, comma: boolean, p: string) => {
+    const req = required.has(p) || [...required].some((s) => s.startsWith(p + '.') || s.startsWith(p + '['));
+    const status = req ? 'required' : 'omitted';
+    counts[status]++;
+    fmt(a, ak, d, comma).forEach((s, i) =>
+      line(s, '', i === 0 ? status : '', i === 0 ? (req ? 'Required — not sent' : 'Not sent') : '', status));
+  };
+  const extra = (b: unknown, bk: string | undefined, d: number, comma: boolean) => {
+    counts.extra++;
+    fmt(b, bk, d, comma).forEach((s, i) => line('', s, 'extra', i === 0 ? 'Undocumented' : ''));
+  };
+
+  const walk = (
+    a: unknown, b: unknown, ak: string | undefined, bk: string | undefined,
+    d: number, aComma: boolean, bComma: boolean, p: string, keyStatus = '',
+  ): unknown => {
+    if (ak !== undefined) {
+      counts.matched++;
+      if (keyStatus === 'case' || keyStatus === 'typo') counts[keyStatus]++;
+    }
+    let note = keyStatus === 'typo' ? 'Expected: ' + ak : keyStatus === 'case' ? 'Case: ' + ak : '';
+    if (isObj(a) && isObj(b)) {
+      line(prefix(d, ak) + '{', prefix(d, bk) + '{', keyStatus, note);
+      const { m, free } = matchKeys(a, b);
+      const keys = Object.keys(a);
+      const out: Record<string, unknown> = {};
+      const rightKeys = [...keys.filter((k) => m.has(k)).map((k) => m.get(k)!.key), ...free];
+      let ri = 0;
+      keys.forEach((k, i) => {
+        const hit = m.get(k);
+        const ap = p ? p + '.' + k : k;
+        if (hit) {
+          out[hit.key] = walk(a[k], b[hit.key], k, hit.key, d + 1, i < keys.length - 1, ri++ < rightKeys.length - 1, ap, hit.status);
+        } else missing(a[k], k, d + 1, i < keys.length - 1, ap);
+      });
+      for (const k of free) { extra(b[k], k, d + 1, ri++ < rightKeys.length - 1); out[k] = b[k]; }
+      line(indent(d) + '}' + (aComma ? ',' : ''), indent(d) + '}' + (bComma ? ',' : ''));
+      return out;
+    }
+    if (Array.isArray(a) && Array.isArray(b)) {
+      line(prefix(d, ak) + '[', prefix(d, bk) + '[', keyStatus, note);
+      const result: unknown[] = [];
+      for (let i = 0; i < Math.max(a.length, b.length); i++) {
+        const ap = p + '[' + i + ']';
+        if (i < a.length && i < b.length) result.push(walk(a[i], b[i], undefined, undefined, d + 1, i < a.length - 1, i < b.length - 1, ap));
+        else if (i < a.length) missing(a[i], undefined, d + 1, i < a.length - 1, ap);
+        else { extra(b[i], undefined, d + 1, i < b.length - 1); result.push(b[i]); }
+      }
+      line(indent(d) + ']' + (aComma ? ',' : ''), indent(d) + ']' + (bComma ? ',' : ''));
+      return result;
+    }
+    const typeDiff = typeOf(a) !== typeOf(b);
+    const valueDiff = !typeDiff && JSON.stringify(a) !== JSON.stringify(b);
+    if (typeDiff) counts.type++; else if (valueDiff) counts.value++;
+    const status = keyStatus || (typeDiff && options.types ? 'type' : valueDiff && options.values ? 'value' : '');
+    if (typeDiff && options.types) note += (note ? ' · ' : '') + typeOf(a) + ' → ' + typeOf(b);
+    else if (valueDiff && options.values) note += (note ? ' · ' : '') + 'Value differs';
+    const aa = fmt(a, ak, d, aComma);
+    const bb = fmt(b, bk, d, bComma);
+    for (let i = 0; i < Math.max(aa.length, bb.length); i++) {
+      line(aa[i] || '', bb[i] || '', i === 0 ? status : '', i === 0 ? note : '');
+    }
+    return b;
+  };
+
+  const sorted = walk(ref, actual, undefined, undefined, 0, false, false, '');
+  return { rows, counts, sorted };
+}

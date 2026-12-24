@@ -219,16 +219,16 @@ function parseRange(range: string, numPages: number): number[] {
     .filter(Boolean);
   if (parts.length === 0) throw new Error('Please enter a page range, e.g. "1-3, 5".');
   for (const part of parts) {
-    const m = part.match(/^(\d+)\s*-\s*(\d+)$/);
-    if (m) {
-      let a = parseInt(m[1], 10);
-      let b = parseInt(m[2], 10);
+    const m = part.match(/^(\d*)\s*-\s*(\d*)$/);
+    if (m && (m[1] || m[2])) {
+      let a = m[1] ? parseInt(m[1], 10) : 1;
+      let b = m[2] ? parseInt(m[2], 10) : numPages;
       if (a > b) [a, b] = [b, a];
       for (let i = a; i <= b; i++) picked.add(i);
     } else if (/^\d+$/.test(part)) {
       picked.add(parseInt(part, 10));
     } else {
-      throw new Error(`"${part}" is not a valid page or range. Use numbers like "1-3, 5".`);
+      throw new Error(`"${part}" is not a valid page or range. Use numbers like "1-3, 5, 12-".`);
     }
   }
   const pages = [...picked].filter((n) => n >= 1 && n <= numPages).sort((a, b) => a - b);
@@ -328,6 +328,122 @@ export async function repairPdf(file: File): Promise<ConvertResult> {
   return {
     blob: new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' }),
     filename: `${base}-repaired.pdf`,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Pages per sheet (N-up): 2/4/6/8/9 pages on one sheet, vector preserved.
+// Inspired by Filee (MIT) "Pages per sheet" preset; clean-room implementation.
+// ---------------------------------------------------------------------------
+
+export async function pagesPerSheetPdf(
+  file: File,
+  perSheet: 2 | 4 | 6 | 8 | 9,
+  sheet: 'a4' | 'letter' | 'a3' | 'first' = 'a4',
+  border = true,
+): Promise<ConvertResult> {
+  const { PDFDocument, rgb } = await import('pdf-lib');
+  let src: Awaited<ReturnType<typeof PDFDocument.load>>;
+  try {
+    src = await PDFDocument.load(await file.arrayBuffer());
+  } catch (e) {
+    throw friendlyPdfError(e);
+  }
+  const n = src.getPageCount();
+  if (n === 0) throw new Error('No readable pages found in this PDF.');
+  const grids: Record<number, [number, number]> = { 2: [1, 2], 4: [2, 2], 6: [2, 3], 8: [2, 4], 9: [3, 3] };
+  const [cols, rows] = grids[perSheet];
+  const sizes: Record<string, [number, number]> = {
+    a4: [595.28, 841.89], letter: [612, 792], a3: [841.89, 1190.55],
+  };
+  const first = src.getPage(0).getSize();
+  let [sheetW, sheetH] = sheet === 'first' ? [first.width, first.height] : sizes[sheet];
+  // Landscape when the grid is wider than tall relative to portrait pages.
+  if (cols > rows && sheetW < sheetH) [sheetW, sheetH] = [sheetH, sheetW];
+  const margin = 24, gap = 12;
+  const cellW = (sheetW - margin * 2 - gap * (cols - 1)) / cols;
+  const cellH = (sheetH - margin * 2 - gap * (rows - 1)) / rows;
+  const out = await PDFDocument.create();
+  const embedded = await out.embedPdf(src, [...Array(n).keys()]);
+  for (let start = 0; start < n; start += perSheet) {
+    const page = out.addPage([sheetW, sheetH]);
+    for (let i = 0; i < perSheet && start + i < n; i++) {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const x = margin + col * (cellW + gap);
+      const yTop = sheetH - margin - row * (cellH + gap);
+      const emb = embedded[start + i];
+      const scale = Math.min(cellW / emb.width, cellH / emb.height);
+      const w = emb.width * scale, h = emb.height * scale;
+      const dx = x + (cellW - w) / 2;
+      const dy = yTop - cellH + (cellH - h) / 2;
+      page.drawPage(emb, { x: dx, y: dy, width: w, height: h });
+      if (border) {
+        page.drawRectangle({
+          x: dx, y: dy, width: w, height: h,
+          borderColor: rgb(0.75, 0.78, 0.82), borderWidth: 0.5,
+        });
+      }
+    }
+  }
+  const bytes = await out.save();
+  return {
+    blob: new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' }),
+    filename: `${baseName(file)}-${perSheet}-per-sheet.pdf`,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Reverse PDF page order
+// ---------------------------------------------------------------------------
+
+export async function reversePdf(file: File): Promise<ConvertResult> {
+  const { PDFDocument } = await import('pdf-lib');
+  let src: Awaited<ReturnType<typeof PDFDocument.load>>;
+  try {
+    src = await PDFDocument.load(await file.arrayBuffer());
+  } catch (e) {
+    throw friendlyPdfError(e);
+  }
+  const n = src.getPageCount();
+  if (n === 0) throw new Error('No readable pages found in this PDF.');
+  const out = await PDFDocument.create();
+  const indices = [...Array(n).keys()].reverse();
+  const pages = await out.copyPages(src, indices);
+  pages.forEach((p) => out.addPage(p));
+  const bytes = await out.save();
+  return {
+    blob: new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' }),
+    filename: `${baseName(file)}-reversed.pdf`,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Edit PDF metadata (title, author, subject, keywords)
+// ---------------------------------------------------------------------------
+
+export async function editPdfMetadata(
+  file: File,
+  meta: { title?: string; author?: string; subject?: string; keywords?: string },
+): Promise<ConvertResult> {
+  const { PDFDocument } = await import('pdf-lib');
+  let doc: Awaited<ReturnType<typeof PDFDocument.load>>;
+  try {
+    doc = await PDFDocument.load(await file.arrayBuffer());
+  } catch (e) {
+    throw friendlyPdfError(e);
+  }
+  if (meta.title !== undefined) doc.setTitle(meta.title);
+  if (meta.author !== undefined) doc.setAuthor(meta.author);
+  if (meta.subject !== undefined) doc.setSubject(meta.subject);
+  if (meta.keywords !== undefined) {
+    doc.setKeywords(meta.keywords.split(',').map((k) => k.trim()).filter(Boolean));
+  }
+  doc.setModificationDate(new Date());
+  const bytes = await doc.save();
+  return {
+    blob: new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' }),
+    filename: `${baseName(file)}-metadata.pdf`,
   };
 }
 

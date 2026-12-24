@@ -4,7 +4,7 @@
 
 ## Site summary
 
-Quick Files Converter (https://allinoneconverter.vercel.app/) is a free file-conversion website with 112 online tools. Every tool converts files entirely on the visitor's device using web technology (Canvas, WebAssembly, File API) — there is no server-side processing, no database, no user accounts, no sign-up and no watermarks. Tool categories: PDF Converters (30 tools), Image Converters (32 tools), Text Converters (5 tools), Data Converters (8 tools), Subtitle Converters (12 tools), Video Converters (14 tools), Audio Converters (10 tools), File Tools (1 tool). Flagship tools include the Video to GIF Maker, Edit PDF, Merge PDF, Compress PDF, HEIC to JPG and MP4 to MP3. Privacy policy: files never leave the visitor's device; nothing is uploaded anywhere; the "Summarize with AI" buttons only share a page's public summary text with the chosen AI, never the visitor's files.
+Quick Files Converter (https://allinoneconverter.vercel.app/) is a free file-conversion website with 115 online tools. Every tool converts files entirely on the visitor's device using web technology (Canvas, WebAssembly, File API) — there is no server-side processing, no database, no user accounts, no sign-up and no watermarks. Tool categories: PDF Converters (33 tools), Image Converters (32 tools), Text Converters (5 tools), Data Converters (8 tools), Subtitle Converters (12 tools), Video Converters (14 tools), Audio Converters (10 tools), File Tools (1 tool). Flagship tools include the Video to GIF Maker, Edit PDF, Merge PDF, Compress PDF, HEIC to JPG and MP4 to MP3. Privacy policy: files never leave the visitor's device; nothing is uploaded anywhere; the "Summarize with AI" buttons only share a page's public summary text with the chosen AI, never the visitor's files.
 
 ## PDF Converters
 
@@ -1046,6 +1046,98 @@ A: Never. The AI model downloads to your browser once, then everything runs on y
 
 Q: Does it keep the layout?
 A: Text is reflowed into clean pages — the original fancy layout is simplified, but nothing is lost in reading order.
+
+### Pages Per Sheet PDF (2, 4, 6, 8, 9 Up)
+
+URL: https://allinoneconverter.vercel.app/convert/pages-per-sheet-pdf/
+
+What it does:
+Print multiple PDF pages on one sheet — 2, 4, 6, 8 or 9 pages per sheet on A4, Letter or A3, with margins and thin borders. Pages stay vector, so text remains selectable. Free, no upload.
+
+About the source format (PDF):
+Lecture slides, handouts and drafts waste paper one page per sheet — and printer drivers hide the pages-per-sheet setting in different places on every computer.
+
+About the target format (PDF):
+An N-up PDF has 2, 4, 6, 8 or 9 original pages shrunk onto each sheet, ready to print anywhere with no driver settings to hunt for.
+
+Use cases:
+- Printing lecture slides 4-up to save paper and ink
+- Making a compact handout from a long report
+- Proofreading a document with several pages visible at once
+- Printing flashcards or labels several to a sheet
+
+Tip: For slides, 4 or 6 per sheet on A4 stays readable. Text stays vector, so zooming in on screen is still sharp.
+
+FAQs:
+Q: How do I print 4 PDF pages on one sheet?
+A: Drop your PDF, choose "4 pages per sheet" and a sheet size (A4, Letter, A3 or the first page size), then download. Each group of 4 pages is laid out on one sheet — print that file normally and you save 75% of the paper.
+
+Q: Does text stay selectable?
+A: Yes — pages are embedded as vector content, not pictures, so text remains selectable and prints sharply.
+
+Q: Which sheet sizes work?
+A: A4, Letter, A3, or the size of the first page. Wide grids (6, 8) automatically use landscape.
+
+Q: Can I turn the borders off?
+A: Yes — untick "Thin border around each page" for a clean sheet with no outlines.
+
+### Reverse PDF Page Order
+
+URL: https://allinoneconverter.vercel.app/convert/reverse-pdf/
+
+What it does:
+Reverse the page order of a PDF in one click — last page first, first page last. Fix scans that came out backwards. Free, private, no upload.
+
+About the source format (PDF):
+Scanners and some printers output pages in reverse order, so a bound document reads back to front.
+
+About the target format (PDF):
+A reversed PDF reads front to back again, ready to print, bind or share.
+
+Use cases:
+- Fixing a scan that came out last-page-first
+- Preparing a document for double-sided printing and binding
+- Reading a report from the conclusion backwards
+
+Tip: Need a custom order instead of a full reverse? Use Organize PDF and type the exact order.
+
+FAQs:
+Q: How do I reverse the pages of a PDF?
+A: Drop the PDF and download — every page is flipped into reverse order (page 10 becomes page 1, and so on). Quality is untouched because pages are copied exactly.
+
+Q: Does reversing change quality?
+A: No — pages are copied exactly, with no re-rendering.
+
+### Edit PDF Metadata (Title, Author, Keywords)
+
+URL: https://allinoneconverter.vercel.app/convert/pdf-metadata/
+
+What it does:
+Edit PDF metadata online free — change the title, author, subject and keywords that PDF readers and search engines show. Remove personal author names before sharing. No upload, runs in your browser.
+
+About the source format (PDF):
+PDFs carry hidden metadata — title, author, subject, keywords — often wrong ("Microsoft Word - final2") or personal (your full name).
+
+About the target format (PDF):
+Clean metadata makes a PDF look professional in reader tabs, search results and document libraries.
+
+Use cases:
+- Fixing a PDF title that shows a filename in browser tabs
+- Removing your name as author before sharing a document
+- Adding keywords so a report is findable in a document library
+- Setting the correct author on an ebook or thesis PDF
+
+Tip: Search engines use the metadata title for PDF results — a clear title helps the right people find your document.
+
+FAQs:
+Q: How do I change a PDF title and author?
+A: Drop the PDF, type the new title, author, subject and keywords, and download. Readers and search engines will show the new metadata. Leave a field blank to clear it — handy for removing your name before sharing a file.
+
+Q: Does editing metadata change the pages?
+A: No — only the document information fields change; every page stays exactly as it was.
+
+Q: Can I remove metadata completely?
+A: Leave every field blank and download — title, author, subject and keywords are cleared.
 
 ## Image Converters
 
